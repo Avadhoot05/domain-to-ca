@@ -2,3 +2,13 @@
 *.key
 *.der
 *.der.*
+*.pem
+*.p8
+*.pk8
+*.p12
+*.pfx
+*.jks
+*.keystore
+id_rsa
+id_ecdsa
+id_ed25519

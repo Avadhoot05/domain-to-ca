@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "generation": 1,
+  "environment": "dev",
+  "valid_from": "2026-11-06T19:22:58Z",
+  "valid_until": "2027-11-07T19:22:58Z",
+  "authorities": [
+    {
+      "id": "test-root",
+      "spki_sha256": "c2bc05636541c61ab51608df1b2f09618b87b6fb5a6e1871dc0e9f93f28795a9",
+      "kind": "private_ca",
+      "dns_scopes": [
+        "app.thesis.test"
+      ]
+    }
+  ],
+  "rules": [
+    {
+      "id": "thesis",
+      "dns_scope": "app.thesis.test",
+      "mode": "enforce",
+      "allowed_authorities": [
+        "test-root"
+      ]
+    }
+  ],
+  "revocations": [],
+  "delegations": [],
+  "signatures": [
+    {
+      "key_id": "test-key",
+      "algorithm": "ed25519",
+      "signature": "dKeQnGjve7xRSg2uQQtwtlDYYL/GFwa6mSAF1Zr3o+4QO6ZBrsfZpCbwXOMUBexhyLtVWlV9ksVqYU3i0n1NCA=="
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "policies": {
+    "DomainTrustPolicy": {
+      "Require": true,
+      "PublicKey": "ceX1ZHN7M55ctgC6f1ubbSsrj2sERYDc39a6Rf2/CBs=",
+      "Path": "/home/avadhoot/Desktop/Thesis/domain-to-ca/Test environment/Bundle/bundle.json",
+      "SchemaVersion": 1,
+      "Generation": 1
+    }
+  }
+}
