@@ -19,18 +19,25 @@ from pathlib import Path
 sys.path.insert(0, sys.argv[1])
 
 from CFG01_signed_bundle import canonicalize_bundle, sign_bundle  # noqa: E402
+from cryptography.hazmat.primitives import hashes, serialization  # noqa: E402
+from cryptography.hazmat.primitives.asymmetric import ec  # noqa: E402
 from cryptography.hazmat.primitives.asymmetric.ed25519 import (  # noqa: E402
     Ed25519PrivateKey,
 )
 
 SIGNING_KEY = Ed25519PrivateKey.from_private_bytes(b"\x11" * 32)
 OTHER_KEY = Ed25519PrivateKey.from_private_bytes(b"\x22" * 32)
+ECDSA_KEY = ec.derive_private_key(0x33, ec.SECP256R1())
+P384_KEY = ec.derive_private_key(0x44, ec.SECP384R1())
 SPKI_A = "aa" * 32
 SPKI_B = "BB" * 32
 
 
 def public_key_b64(key):
-    return base64.b64encode(key.public_key().public_bytes_raw()).decode()
+    spki = key.public_key().public_bytes(
+        serialization.Encoding.DER, serialization.PublicFormat.SubjectPublicKeyInfo
+    )
+    return base64.b64encode(spki).decode()
 
 
 def base_bundle(generation=1):
@@ -84,6 +91,20 @@ def signed(bundle, key=SIGNING_KEY):
     return sign_bundle(bundle, key, "test-key")
 
 
+def ecdsa_signed(bundle):
+    signature = ECDSA_KEY.sign(canonicalize_bundle(bundle), ec.ECDSA(hashes.SHA256()))
+    return {
+        **bundle,
+        "signatures": [
+            {
+                "key_id": "test-ecdsa-key",
+                "algorithm": "ecdsa-p256-sha256",
+                "signature": base64.b64encode(signature).decode(),
+            }
+        ],
+    }
+
+
 def dumps(bundle):
     return json.dumps(bundle, ensure_ascii=False)
 
@@ -116,8 +137,9 @@ escapes = base_bundle(1)
 escapes["revocations"] = [
     {
         "id": "stale",
-        "target_type": "authority",
-        "target_id": "retired",
+        "target_type": "leaf_certificate",
+        "issuer": "MDMxCzAJBgNVBAYTAlVTMRYwFAYDVQQKEw1MZXQncyBFbmNyeXB0MQwwCgYDVQQDEwNZRTE=",
+        "serial": "BYGmv2T3DkqleRvLQoWm3m61",
         "reason": 'café "q" \\ / \b\f\n\r\t \u0001 \u007f   \U0001f600',
     }
 ]
@@ -136,6 +158,7 @@ fixtures = {
     "kEscapes": dumps(signed(escapes)),
     "kEscapesCanonical": canonicalize_bundle(escapes).decode("utf-8"),
     "kUnsigned": dumps({**base_bundle(1), "signatures": []}),
+    "kEcdsaGen1": dumps(ecdsa_signed(base_bundle(1))),
 }
 
 lines = [
@@ -154,6 +177,10 @@ lines = [
     "",
     f'constexpr const char* kPublicKey = "{public_key_b64(SIGNING_KEY)}";',
     f'constexpr const char* kOtherPublicKey = "{public_key_b64(OTHER_KEY)}";',
+    f'constexpr const char* kEcdsaPublicKey = "{public_key_b64(ECDSA_KEY)}";',
+    f'constexpr const char* kP384PublicKey = "{public_key_b64(P384_KEY)}";',
+    "constexpr const char* kRawEd25519PublicKey = "
+    f'"{base64.b64encode(SIGNING_KEY.public_key().public_bytes_raw()).decode()}";',
     "constexpr int64_t kNow = "
     f"{calendar.timegm(time.strptime('2026-06-01', '%Y-%m-%d'))};",
     "constexpr int64_t kAfterExpiry = "
